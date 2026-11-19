@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { ruajPreferimin } from "@/lib/preferimet";
+import { dergoKerkesen, pranoKerkesen } from "@/lib/kerkesat";
 
 export type PergjigjjaEPreferimit =
   | { ok: true; numri: number }
@@ -15,5 +16,22 @@ export async function ruajUdhetimin(udhetimId: string): Promise<PergjigjjaEPrefe
     return { ok: true, numri: r.numri };
   } catch {
     return { ok: false, arsyeja: "gabim" };
+  }
+}
+
+
+export async function kerkoVend(udhetimId: string) {
+  try {
+    return await dergoKerkesen(udhetimId);
+  } catch {
+    return "gabim" as const;
+  }
+}
+
+export async function pranoKerkesenEUdhetarit(kerkesaId: string) {
+  try {
+    return await pranoKerkesen(kerkesaId);
+  } catch {
+    return "gabim" as const;
   }
 }

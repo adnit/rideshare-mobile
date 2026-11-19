@@ -16,3 +16,8 @@ main { max-width: 720px; margin: auto; padding: 24px; }
   background: transparent; color: inherit; font: inherit; }
 .meeting [role="alert"]:empty, .meeting [role="status"]:empty { display: none; }
 .favorite { margin-top: 20px; }
+.live { margin-top: 16px; padding-top: 12px; border-top: 1px solid #8090aa; }
+.requests { list-style: none; padding: 0; display: grid; gap: 8px; }
+.requests li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.requests .action { margin-top: 0; }
+.live__state { font-size: 0.9rem; color: #b8c2d6; }
