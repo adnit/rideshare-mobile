@@ -45,14 +45,23 @@ export async function dergoKerkesen(udhetimId: string): Promise<"ok" | "hyr" | "
   return "ok";
 }
 
-// Rregulli i pranimit jeton në databazë (funksioni prano_kerkesen në schema-java10.sql):
-// vetëm pronari, vetëm një herë, dhe kurrë nën 0 vende.
-export async function pranoKerkesen(kerkesaId: string) {
+// Java 12 · Pranimi i mbrojtur. Rruga e kontrolleve: ID → sesion → rol → kërkesë → pronar → ndryshim.
+// ID-ja duhet të jetë numër i plotë pozitiv (si BIGSERIAL i kerkesat); çdo gjë tjetër refuzohet para databazës.
+// Përdoruesi vjen nga sesioni; pronari, statusi dhe vendet vijnë nga databaza, kurrë nga telefoni.
+// Funksioni prano_kerkesen (schema-java10.sql, schema-java11.sql) bën në një transaksion, me rreshtat e bllokuar:
+// kontrollin e pronarit, "vetëm një herë", "ka vend", statusin "pranuar", vendet -1 dhe njoftimin.
+export type RezultatiIPranimit = "pranuar" | "id-e-pavlefshme" | "hyr" | "ndaluar" | "nuk-u-gjet" | "tashme" | "pa-vende";
+
+export function idEVlefshme(kerkesaId: string) {
+  return /^[1-9][0-9]{0,17}$/.test(kerkesaId);
+}
+
+export async function pranoKerkesen(kerkesaId: string): Promise<RezultatiIPranimit> {
+  if (!idEVlefshme(kerkesaId)) return "id-e-pavlefshme";
   const p = await profiliIm();
   if (!p) return "hyr";
   if (p.roli !== "shofer") return "ndaluar";
-  if (!/^\d+$/.test(kerkesaId)) return "nuk-u-gjet";
   const sql = getSql();
   const [r] = await sql`SELECT prano_kerkesen(${kerkesaId}::bigint, ${p.id}) AS rezultati`;
-  return r.rezultati as "pranuar" | "tashme" | "pa-vende" | "ndaluar" | "nuk-u-gjet";
+  return r.rezultati as RezultatiIPranimit;
 }

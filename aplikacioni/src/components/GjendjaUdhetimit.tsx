@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { kerkoVend, pranoKerkesenEUdhetarit } from "@/app/udhetimi/[id]/actions";
+import { kerkoVend } from "@/app/udhetimi/[id]/actions";
 import type { GjendjaEUdhetimit } from "@/lib/kerkesat";
 
 const INTERVALI = 5000;
@@ -62,12 +62,17 @@ export function GjendjaUdhetimit({ udhetimId, fillestare }: {
     await lexo();
   }
 
+  // Java 12: pranimi shkon te Route Handler-i i mbrojtur; mesazhi vjen nga përgjigjja e serverit.
   async function prano(kerkesaId: string) {
     setDuke(kerkesaId); setMesazhi("");
-    const r = await pranoKerkesenEUdhetarit(kerkesaId);
+    try {
+      const res = await fetch(`/api/kerkesat/${kerkesaId}/prano`, { method: "POST", cache: "no-store" });
+      const t = (await res.json().catch(() => null)) as { mesazhi?: string } | null;
+      setMesazhi(t?.mesazhi ?? "Pranimi nuk u ruajt. Provo përsëri.");
+    } catch {
+      setMesazhi("Pranimi nuk u ruajt. Provo përsëri.");
+    }
     setDuke(null);
-    setMesazhi(r === "pranuar" ? "Pranimi u ruajt." : r === "tashme" ? "Kjo kërkesë është pranuar më parë."
-      : r === "pa-vende" ? "Nuk ka më vende të lira." : "Pranimi nuk u ruajt. Provo përsëri.");
     await lexo();
   }
 

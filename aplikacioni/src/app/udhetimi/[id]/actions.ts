@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { ruajPreferimin } from "@/lib/preferimet";
-import { dergoKerkesen, pranoKerkesen } from "@/lib/kerkesat";
+import { dergoKerkesen } from "@/lib/kerkesat";
 
 export type PergjigjjaEPreferimit =
   | { ok: true; numri: number }
@@ -28,10 +28,4 @@ export async function kerkoVend(udhetimId: string) {
   }
 }
 
-export async function pranoKerkesenEUdhetarit(kerkesaId: string) {
-  try {
-    return await pranoKerkesen(kerkesaId);
-  } catch {
-    return "gabim" as const;
-  }
-}
+// Java 12: pranimi bëhet vetëm nga Route Handler-i POST /api/kerkesat/[id]/prano (një rrugë e vetme shkrimi).
