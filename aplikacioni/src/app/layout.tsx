@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Pwa from "@/components/Pwa";
+import { Njoftimet } from "@/components/Njoftimet";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,7 +22,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="sq" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body><Pwa />{children}</body>
+      <body>
+        <Pwa />
+        {/* Java 11: zilja e njoftimeve personale, në çdo faqe për përdoruesin e kyçur. */}
+        <div className="topbar"><Njoftimet /></div>
+        {children}
+      </body>
     </html>
   );
 }
