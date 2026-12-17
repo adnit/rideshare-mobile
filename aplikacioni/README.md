@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RideShare
 
-## Getting Started
+Aplikacion Next.js për ndarjen e udhëtimeve drejt AAB. Projekti gjendet në dosjen `aplikacioni/`.
 
-First, run the development server:
+## Instalimi
+
+Nevojitet Node.js 24.
+
+```bash
+cd aplikacioni
+npm ci
+```
+
+Krijo `aplikacioni/.env.local` me këto variabla (vlerat janë private dhe nuk hyjnë në Git):
+
+- `DATABASE_URL` — lidhja me databazën Neon
+- `GITHUB_ID` dhe `GITHUB_SECRET` — GitHub OAuth App për hyrje
+- `NEXTAUTH_SECRET` — çelësi i sesionit
+- `NEXTAUTH_URL` — adresa e aplikacionit, lokalisht `http://localhost:3000`
+
+Në Neon SQL Editor ekzekuto me radhë: `schema.sql`, `schema-java05.sql`, `schema-java09.sql`, `schema-java10.sql`, `schema-java11.sql`.
+
+## Nisja
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Hap http://localhost:3000. Për versionin e prodhimit: `npm run build`, pastaj `npm start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testimi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ekzekuton tri rastet në `tests/pranim.test.mjs`: pranimin e vlefshëm (200), vendin e fundit të zënë (409) dhe shoferin tjetër pa leje (403). Testet përdorin PGlite (Postgres në memorie) të ndërtuar nga skedarët e skemës dhe një sesion të simuluar, prandaj nuk kërkojnë `.env.local` dhe nuk e prekin Neon.
